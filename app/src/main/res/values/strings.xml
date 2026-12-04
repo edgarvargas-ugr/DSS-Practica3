@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">DSSShop</string>
+    <string name="title_activity_maps">Stores Map</string>
 </resources>

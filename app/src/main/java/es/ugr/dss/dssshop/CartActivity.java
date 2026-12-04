@@ -158,7 +158,7 @@ public class CartActivity extends AppCompatActivity {
                         if (!response.isSuccessful() || response.body() == null) {
                             Toast.makeText(CartActivity.this,
                                     "Checkout error: " + response.code(),
-                                    Toast.LENGTH_SHORT).show();
+                                    Toast.LENGTH_LONG).show();
                             return;
                         }
 
@@ -166,10 +166,13 @@ public class CartActivity extends AppCompatActivity {
                         long orderId = ((Number) result.get("orderId")).longValue();
                         double total = ((Number) result.get("total")).doubleValue();
 
-                        Toast.makeText(CartActivity.this,
-                                "Order #" + orderId + " " + result.get("status")
-                                        + " - Total: " + String.format(Locale.getDefault(), "%.2f EUR", total),
-                                Toast.LENGTH_LONG).show();
+                        new AlertDialog.Builder(CartActivity.this)
+                                .setTitle("Order confirmed")
+                                .setMessage("Order #" + orderId
+                                        + "\nStatus: " + result.get("status")
+                                        + "\nTotal: " + String.format(Locale.getDefault(), "%.2f EUR", total))
+                                .setPositiveButton("OK", null)
+                                .show();
 
                         ShoppingCart.getInstance().clear();
                         recyclerProducts.getAdapter().notifyDataSetChanged();

@@ -7,6 +7,8 @@ import android.widget.Toast;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -28,8 +30,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductViewHolder> {
         return new ProductViewHolder(row);
     }
     @Override
-    public void onBindViewHolder(
-            ProductViewHolder holder, int position) {
+    public void onBindViewHolder(ProductViewHolder holder, int position) {
         Product p = products.get(position);
         holder.txtName.setText(p.getName());
         holder.txtPrice.setText(String.format(
@@ -40,8 +41,14 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductViewHolder> {
             ShoppingCart.getInstance().addProducts(p);
             Toast.makeText(v.getContext(),
                     p.getName() + " añadido al carrito",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_LONG).show();
             });
+
+        Glide.with(holder.itemView.getContext())
+                .load(p.getImageUrl())
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .into(holder.imgProduct);
     }
 
 

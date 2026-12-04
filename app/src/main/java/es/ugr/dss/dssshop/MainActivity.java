@@ -1,5 +1,6 @@
 package es.ugr.dss.dssshop;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -8,8 +9,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.List;
 import java.util.Locale;
@@ -25,7 +29,7 @@ import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
 
-    private TextView txtProducts;
+    private EditText etSearch, etMinPrice, etMaxPrice;
     private RecyclerView recyclerProducts;
 
 
@@ -36,7 +40,6 @@ public class MainActivity extends AppCompatActivity {
         recyclerProducts = findViewById(R.id.recyclerProducts);
         recyclerProducts.setLayoutManager(
                 new LinearLayoutManager(this));
-        loadProducts();
 
         Button botonIrAlCarrito = findViewById(R.id.btnGoToCart);
 
@@ -47,58 +50,93 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
+        Button btnViewStoresMap =
+                findViewById(R.id.btnViewStoresMap);
+        btnViewStoresMap.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this,
+                    MapsActivity.class);
+            startActivity(intent);
+        });
+
+        Button btnManage = findViewById(R.id.btnManageProducts);
+        btnManage.setOnClickListener(v -> {
+            if (AuthSession.isLoggedIn()) {
+                startActivity(new Intent(this, ManageProductsActivity.class));
+            } else {
+                LoginDialog.show(this, () ->
+                        startActivity(new Intent(this, ManageProductsActivity.class)));
+            }
+        });
+
+        btnManage.setEnabled(true);
+        botonIrAlCarrito.setEnabled(true);
+
+        etSearch = findViewById(R.id.etSearch);
+        etMinPrice = findViewById(R.id.etMinPrice);
+        etMaxPrice = findViewById(R.id.etMaxPrice);
+
+        findViewById(R.id.btnSearch).setOnClickListener(v -> loadProducts());
+        findViewById(R.id.btnClear).setOnClickListener(v -> {
+            etSearch.setText("");
+            etMinPrice.setText("");
+            etMaxPrice.setText("");
+            loadProducts();
+        });
+        etSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                loadProducts();
+                return true;
+            }
+            return false;
+        });
+
     }
 
-
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadProducts();
+    }
     private void loadProducts() {
 
-        ApiClient.getProductApi()
-                .getProducts()
-                .enqueue(new Callback<List<Product>>() {
+        String nombre = etSearch.getText().toString().trim();
+        Double min = parseOrNull(etMinPrice.getText().toString());
+        Double max = parseOrNull(etMaxPrice.getText().toString());
 
-                    @Override
-                    public void onResponse(
-                            Call<List<Product>> call,
-                            Response<List<Product>> response) {
+        Call<List<Product>> call = (nombre.isEmpty() && min == null && max == null)
+                ? ApiClient.getProductApi().getProducts()
+                : ApiClient.getProductApi().searchProducts(nombre.isEmpty() ? null : nombre, min, max);
 
-                        if (!response.isSuccessful()) {
-                            //txtProducts.setText(
-                            //        "HTTP error: " + response.code());
-                            List<Product> products = response.body();
-                            recyclerProducts.setAdapter(new ProductAdapter(products));
-                            return;
-                        }
+        call.enqueue(new Callback<List<Product>>() {
+            @Override
+            public void onResponse(Call<List<Product>> call, Response<List<Product>> response) {
+                if (!response.isSuccessful() || response.body() == null) {
+                    Toast.makeText(MainActivity.this, "Error al cargar: " + response.code(), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                List<Product> products = response.body();
+                recyclerProducts.setAdapter(new ProductAdapter(products));
+                if (products.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "No se encontraron productos", Toast.LENGTH_LONG).show();
+                }
+            }
 
-                        List<Product> products = response.body();
+            @Override
+            public void onFailure(Call<List<Product>> call, Throwable t) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Error de conexión")
+                        .setMessage("No se pudo conectar con el servidor. Compruebe que el backend está en ejecución e inténtelo de nuevo.")
+                        .setPositiveButton("OK", null)
+                        .show();
+                findViewById(R.id.btnManageProducts).setEnabled(false);
+                findViewById(R.id.btnGoToCart).setEnabled(false);
+            }
+        });
+    }
 
-                        if (products == null || products.isEmpty()) {
-                            txtProducts.setText("No products found");
-                            return;
-                        }
-
-                        StringBuilder result = new StringBuilder();
-                        result.append("PRODUCT CATALOG\n\n");
-
-                        for (Product p : products) {
-                            result.append(p.getName())
-                                    .append("\n")
-                                    .append(String.format(
-                                            Locale.getDefault(),
-                                            "%.2f EUR\n\n",
-                                            p.getPrice()));
-                        }
-
-                        recyclerProducts.setAdapter(new ProductAdapter(products));
-                    }
-
-                    @Override
-                    public void onFailure(
-                            Call<List<Product>> call,
-                            Throwable t) {
-
-                        txtProducts.setText(
-                                "Connection error: " + t.getMessage());
-                    }
-                });
+    private Double parseOrNull(String s) {
+        try { return s.trim().isEmpty() ? null : Double.valueOf(s.trim().replace(',', '.')); }
+        catch (NumberFormatException e) { return null; }
     }
 }

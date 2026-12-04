@@ -7,6 +7,8 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -57,6 +59,12 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapterHolder> {
         });
 
         holder.txtQuantity.setText("X" + item.getQuantity());
+
+        Glide.with(holder.itemView.getContext())
+                .load(p.getImageUrl())
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .into(holder.imageProduct);
     }
 
     @Override

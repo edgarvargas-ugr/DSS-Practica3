@@ -6,8 +6,9 @@
     android:padding="16dp">
     <TextView android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="CART PRODUCTS"
-        android:textSize="24sp" />
+        android:text="Cart Products"
+        android:textSize="24sp"
+        android:textStyle="bold" />
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/cartProductsSelected"
         android:layout_width="match_parent"
@@ -41,13 +42,21 @@
         android:layout_marginTop="8dp">
     <Button
         android:id="@+id/btnGoToCatalog"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="4dp"
+        android:textSize="12sp"
+        android:maxLines="1"
         android:text="Go to the catalog" />
     <Button
         android:id="@+id/btnCheckout"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="4dp"
+        android:textSize="12sp"
+        android:maxLines="1"
         android:text="Checkout" />
     </LinearLayout>
 </LinearLayout>

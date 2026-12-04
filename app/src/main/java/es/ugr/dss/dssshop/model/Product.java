@@ -11,9 +11,18 @@ public class Product {
     @SerializedName("precio")
     private Double price;
 
+    @SerializedName("urlImagenProducto")
+    private String imageUrl;
+
+    public Product(String name, Double price, String imageUrl){
+        this.name = name;
+        this.price = price;
+        this.imageUrl =imageUrl;
+    }
+
     public Long getId() { return id; }
     public String getName() { return name; }
     public Double getPrice() { return price == null ? 0.0 : price; }
 
-
+    public String getImageUrl() { return imageUrl; }
 }
