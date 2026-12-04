@@ -157,4 +157,3 @@ Los documentos de la entrega van en el ZIP de documentación:
 - **Manual de usuario:** uso de la aplicación con capturas de pantalla.
 - **Documentación técnica:** arquitectura, diagramas de clases y de secuencia, flujo de datos, autenticación y autorización.
 - **Plan y ejecución de pruebas:** 44 casos de prueba manuales con resultados y capturas (44 superados).
-- **Diagramas_DSSShop.drawio:** diagramas editables en draw.io.
