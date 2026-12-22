@@ -29,6 +29,10 @@
             android:exported="false" />
         <activity android:name=".ProductFormActivity"
             android:exported="false" />
+        <activity android:name=".ManageStoresActivity"
+            android:exported="false" />
+        <activity android:name=".StoreFormActivity"
+            android:exported="false" />
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />

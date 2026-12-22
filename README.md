@@ -1,5 +1,7 @@
 # DSSShop
 
+**Repositorio:** [https://github.com/edgarvargas-ugr/DSS-Practica3](https://github.com/edgarvargas-ugr/DSS-Practica3)
+
 Aplicación Android (Java, vistas XML) de comercio electrónico que consume la API REST desarrollada en la Práctica 1 (Spring Boot) e integra Google Maps.
 
 Práctica 3 · Desarrollo de Sistemas Basados en Componentes y Servicios · Máster Universitario en Ingeniería Informática · Universidad de Granada · Curso 2026/27
@@ -16,8 +18,9 @@ La app integra dos servicios independientes: el backend REST de la Práctica 1, 
 - **Buscador** por nombre o por rango de precios (mínimo y máximo), con botón «Limpiar».
 - **Carrito**: añadir y quitar productos, cantidades y total (en memoria).
 - **Checkout** con usuario y contraseña (HTTP Basic), confirmación del pedido y mensajes de error.
-- **Mapa** con la tienda, la ubicación del usuario, la distancia y las indicaciones con Google Maps.
+- **Mapa** con las tiendas del backend, la ubicación del usuario, la distancia a cada una y las indicaciones con Google Maps.
 - **Gestión de productos** solo para administradores: crear, editar y eliminar productos, con validación de permisos.
+- **Gestión de tiendas físicas** solo para administradores: crear, editar y eliminar tiendas.
 
 ## Requisitos
 
@@ -100,10 +103,14 @@ Las pantallas (Activities) llaman a la API con `ApiClient.getProductApi()` de fo
 |---|---|---|
 | `GET /api/product` | Público | Lista todos los productos: `[{id, nombre, precio, urlImagenProducto}]` |
 | `GET /api/product/busqueda` | Público | Búsqueda por `?nombre=` (contiene, sin distinguir mayúsculas) o por rango `?precioMenor=&precioMayor=`. Si se envía nombre, se ignora el precio |
+| `GET /api/tiendas` | Público | Lista las tiendas: `[{id, nombre, direccion, latitud, longitud}]` |
 | `POST /api/orders` | ADMIN o USER | Procesa un pedido `{items:[{productId, quantity}]}` y devuelve `{orderId, status, total}` |
 | `POST /api/product` | ADMIN | Crea un producto (201) |
 | `PUT /api/product/{id}` | ADMIN | Actualiza un producto (200 o 404) |
 | `DELETE /api/product/{id}` | ADMIN | Elimina un producto (202 o 404) |
+| `POST /api/tiendas` | ADMIN | Crea una tienda (201) |
+| `PUT /api/tiendas/{id}` | ADMIN | Actualiza una tienda (200 o 404) |
+| `DELETE /api/tiendas/{id}` | ADMIN | Elimina una tienda (202 o 404) |
 | `GET /admin/ping` | ADMIN | Valida las credenciales al entrar a la gestión: 200 válida, 401 contraseña errónea, 403 sin rol de administrador |
 
 Ejemplo de pedido:
@@ -124,8 +131,8 @@ Content-Type: application/json
 
 - **Buscar:** escribir parte del nombre (por ejemplo, «que») y pulsar «Buscar», o indicar «Precio mín.» y/o «Precio máx.» usando punto decimal (5.5). «Limpiar» vuelve a mostrar el catálogo completo.
 - **Comprar:** «Añadir al carrito» → «Go to the cart» → «Checkout» → usuario `user` / `user` → «Order confirmed».
-- **Gestionar:** «Admin products» → `admin` / `admin` → «Add new product», «Edit» o «Delete». «Close edit and back» cierra la sesión.
-- **Mapa:** «Go to Map» muestra la tienda y la distancia; al pulsar la ventana de información se abre la navegación de Google Maps.
+- **Gestionar:** «Admin products» → `admin` / `admin` → «Add new product», «Edit» o «Delete». «Close edit and back» cierra la sesión. «Admin stores» funciona igual para las tiendas físicas.
+- **Mapa:** «Go to Map» muestra las tiendas y cuántas hay disponibles, con la primera seleccionada; al pulsar una se ve su distancia, y al pulsar la ventana de información se abre la navegación de Google Maps.
 
 ## Capturas de las pruebas
 

@@ -69,6 +69,15 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        findViewById(R.id.btnManageStores).setOnClickListener(v -> {
+            if (AuthSession.isLoggedIn()) {
+                startActivity(new Intent(this, ManageStoresActivity.class));
+            } else {
+                LoginDialog.show(this, () ->
+                        startActivity(new Intent(this, ManageStoresActivity.class)));
+            }
+        });
+
         btnManage.setEnabled(true);
         botonIrAlCarrito.setEnabled(true);
 
@@ -130,6 +139,7 @@ public class MainActivity extends AppCompatActivity {
                         .setPositiveButton("OK", null)
                         .show();
                 findViewById(R.id.btnManageProducts).setEnabled(false);
+                findViewById(R.id.btnManageStores).setEnabled(false);
                 findViewById(R.id.btnGoToCart).setEnabled(false);
             }
         });
