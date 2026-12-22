@@ -10,17 +10,17 @@ Práctica 3 · Desarrollo de Sistemas Basados en Componentes y Servicios · Más
 
 ![Arquitectura de DSSShop](imagenesReadme/arquitectura.png)
 
-La app integra dos servicios independientes: el backend REST de la Práctica 1, mediante Retrofit, y Google Maps Platform. Los productos se guardan en el backend; en la app solo viven en memoria el carrito y la sesión de administrador.
+La app integra dos servicios independientes: el backend REST de la Práctica 1, mediante Retrofit, y Google Maps Platform. Los productos y las tiendas se guardan en el backend; en la app, el carrito se guarda en el dispositivo (SharedPreferences) y la sesión de administrador solo vive en memoria.
 
 ## Funcionalidades
 
 - **Catálogo** de productos con imagen, nombre y precio (RecyclerView).
 - **Buscador** por nombre o por rango de precios (mínimo y máximo), con botón «Limpiar».
-- **Carrito**: añadir y quitar productos, cantidades y total (en memoria).
+- **Carrito**: añadir y quitar productos, cantidades y total (se conserva al cerrar la app).
 - **Checkout** con usuario y contraseña (HTTP Basic), confirmación del pedido y mensajes de error.
 - **Mapa** con las tiendas del backend, la ubicación del usuario, la distancia a cada una y las indicaciones con Google Maps.
 - **Gestión de productos** solo para administradores: crear, editar y eliminar productos, con validación de permisos.
-- **Gestión de tiendas físicas** solo para administradores: crear, editar y eliminar tiendas.
+- **Gestión de tiendas físicas** solo para administradores: crear, editar y eliminar tiendas, con validación de permisos.
 
 ## Requisitos
 
@@ -73,7 +73,7 @@ Abrir la carpeta del proyecto en Android Studio, esperar a que Gradle sincronice
 
 | Usuario | Contraseña | Rol | Puede |
 |---|---|---|---|
-| admin | admin | ADMIN | Comprar y gestionar productos |
+| admin | admin | ADMIN | Comprar y gestionar productos y tiendas |
 | user | user | USER | Comprar |
 | user2 | user2 | USER | Comprar |
 
@@ -83,7 +83,7 @@ Abrir la carpeta del proyecto en Android Studio, esperar a que Gradle sincronice
 |---|---|---|
 | `com.squareup.retrofit2:retrofit` | 2.11.0 | Cliente HTTP para consumir la API REST |
 | `com.squareup.retrofit2:converter-gson` | 2.11.0 | Conversión JSON ↔ objetos Java (Gson) |
-| `androidx.recyclerview:recyclerview` | 1.4.0 | Listas del catálogo, el carrito y la gestión |
+| `androidx.recyclerview:recyclerview` | 1.4.0 | Listas del catálogo, el carrito y la gestión de productos y tiendas |
 | `com.google.android.gms:play-services-maps` | 19.2.0 | Google Maps (SupportMapFragment) |
 | `com.google.android.gms:play-services-location` | 21.3.0 | Ubicación del usuario |
 | `com.github.bumptech.glide:glide` | 4.16.0 | Carga de las imágenes de los productos por URL |
@@ -93,7 +93,7 @@ Permisos declarados: `INTERNET`, `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATIO
 
 ## Estructura del proyecto
 
-Las pantallas (Activities) llaman a la API con `ApiClient.getProductApi()` de forma asíncrona (`enqueue`), y los resultados se muestran con un Adapter en un RecyclerView.
+Las pantallas (Activities) llaman a la API con `ApiClient.getProductApi()` (productos y pedidos) y `ApiClient.getStoreApi()` (tiendas) de forma asíncrona (`enqueue`), y los resultados se muestran con un Adapter en un RecyclerView o, en el caso de las tiendas, también como marcadores en el mapa.
 
 ![Diagrama de clases](imagenesReadme/diagrama_clases.png)
 
@@ -136,7 +136,7 @@ Content-Type: application/json
 
 ## Capturas de las pruebas
 
-Capturas tomadas durante la ejecución de las pruebas en el emulador, en el orden de uso de la app: catálogo, buscador, carrito, checkout, mapa, gestión y error sin conexión.
+Capturas tomadas durante la ejecución de las pruebas en el emulador, en el orden de uso de la app: catálogo, buscador, carrito, checkout, mapa, gestión de productos, gestión de tiendas y error sin conexión.
 
 <p>
 <img src="imagenesReadme/01_catalogo.png" width="180" alt="Catálogo">
@@ -147,13 +147,19 @@ Capturas tomadas durante la ejecución de las pruebas en el emulador, en el orde
 <p>
 <img src="imagenesReadme/05_checkout.png" width="180" alt="Checkout">
 <img src="imagenesReadme/06_pedido_confirmado.png" width="180" alt="Pedido confirmado">
-<img src="imagenesReadme/07_mapa.png" width="180" alt="Mapa">
-<img src="imagenesReadme/08_indicaciones.png" width="180" alt="Indicaciones">
+<img src="imagenesReadme/07_mapa.png" width="180" alt="Mapa con las tiendas">
+<img src="imagenesReadme/13_mapa_otra_tienda.png" width="180" alt="Distancia a otra tienda">
 </p>
 <p>
+<img src="imagenesReadme/08_indicaciones.png" width="180" alt="Indicaciones">
 <img src="imagenesReadme/09_login_admin.png" width="180" alt="Login de administrador">
 <img src="imagenesReadme/10_gestion.png" width="180" alt="Gestión de productos">
 <img src="imagenesReadme/11_formulario.png" width="180" alt="Formulario de producto">
+</p>
+<p>
+<img src="imagenesReadme/14_gestion_tiendas.png" width="180" alt="Gestión de tiendas">
+<img src="imagenesReadme/15_formulario_tienda.png" width="180" alt="Formulario de tienda">
+<img src="imagenesReadme/16_tienda_creada.png" width="180" alt="Tienda creada">
 <img src="imagenesReadme/12_sin_conexion.png" width="180" alt="Error de conexión">
 </p>
 
@@ -163,4 +169,4 @@ Los documentos de la entrega van en el ZIP de documentación:
 
 - **Manual de usuario:** uso de la aplicación con capturas de pantalla.
 - **Documentación técnica:** arquitectura, diagramas de clases y de secuencia, flujo de datos, autenticación y autorización.
-- **Plan y ejecución de pruebas:** 44 casos de prueba manuales con resultados y capturas (44 superados).
+- **Plan y ejecución de pruebas:** 60 casos de prueba manuales con resultados y capturas (60 superados).

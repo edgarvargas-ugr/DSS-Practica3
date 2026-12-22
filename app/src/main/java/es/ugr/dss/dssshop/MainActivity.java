@@ -21,6 +21,7 @@ import java.util.Locale;
 import es.ugr.dss.dssshop.adapter.ProductAdapter;
 import es.ugr.dss.dssshop.api.ApiClient;
 import es.ugr.dss.dssshop.model.Product;
+import es.ugr.dss.dssshop.model.ShoppingCart;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -37,6 +38,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_main);
+        ShoppingCart.getInstance().init(this);
         recyclerProducts = findViewById(R.id.recyclerProducts);
         recyclerProducts.setLayoutManager(
                 new LinearLayoutManager(this));

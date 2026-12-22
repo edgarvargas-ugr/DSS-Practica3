@@ -41,6 +41,7 @@ public class CartActivity extends AppCompatActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_cart);
+        ShoppingCart.getInstance().init(this);
 
         Button botonIrAlCatalogo = findViewById(R.id.btnGoToCatalog);
         Button botonCheckout = findViewById(R.id.btnCheckout);
